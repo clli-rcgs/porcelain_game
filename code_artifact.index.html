@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>青花瓷小小設計師</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FAF7F2;
+      color: #1E293B;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 柔和的按鈕立體感與點擊回饋 */
+    .btn-friendly {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 rgba(30, 58, 138, 0.2);
+    }
+    .btn-friendly:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(30, 58, 138, 0.2);
+    }
+
+    /* 瓷器光澤動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .porcelain-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    /* 慶祝彩帶動畫 */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(420px) rotate(360deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -10px;
+      animation: confettiFall 2.6s ease-out forwards;
+    }
+
+    /* 隱藏捲軸但保持可捲動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列：簡潔大按鈕 -->
+  <header class="bg-white border-b-4 border-blue-800 px-4 py-3 shadow-sm sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- 標題區 -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-blue-800 flex items-center justify-center text-white shadow-md">
+          <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+            <path d="M22 8H42L39 16C46 21 50 30 48 42C46 51 42 56 38 56H26C22 56 18 51 16 42C14 30 18 21 25 16L22 8Z" fill="white" stroke="#93C5FD" stroke-width="2.5"/>
+            <circle cx="32" cy="34" r="7" stroke="#1E40AF" stroke-width="3"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black text-blue-900 tracking-wide">青花瓷小小設計師</h1>
+          <p class="text-xs sm:text-sm text-blue-700 font-medium">選一個喜歡的圖案，畫出美麗的青花瓷！</p>
+        </div>
+      </div>
+
+      <!-- 右側功能按鈕：認識青花瓷 & 音效開關 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btnOpenIntro" class="btn-friendly bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold px-4 py-3 rounded-2xl flex items-center gap-2 text-base sm:text-lg border-2 border-amber-500">
+          <span class="text-2xl">📖</span>
+          <span>認識青花瓷</span>
+        </button>
+
+        <button id="btnToggleSound" aria-label="切換聲音" class="btn-friendly bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold p-3 rounded-2xl border-2 border-blue-300 flex items-center gap-1.5">
+          <span id="soundIcon" class="text-2xl">🔊</span>
+          <span id="soundLabel" class="hidden sm:inline text-base">聲音開啟</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主遊戲操作區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- 左側步驟 1 與 2：選擇器皿 & 選擇吉祥圖案 -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+
+      <!-- 步驟 1：選擇器皿 -->
+      <div class="bg-white rounded-3xl p-4 border-2 border-blue-200 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg sm:text-xl font-black text-blue-900 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-full bg-blue-800 text-white flex items-center justify-center text-base">1</span>
+            <span>選擇要設計的瓷器</span>
+          </h2>
+          <button onclick="speakText('第一步，請選擇你要設計青花瓷花瓶、青花瓷碟子，還是青花瓷碗。')" class="p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-lg" title="語音提示">🗣️</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <button id="btnShapeVase" onclick="selectShape('vase')" class="btn-friendly py-3 px-2 rounded-2xl border-4 border-blue-800 bg-blue-800 text-white font-black text-base sm:text-lg flex flex-col items-center gap-1">
+            <span class="text-3xl">🏺</span>
+            <span>青花瓷花瓶</span>
+          </button>
+
+          <button id="btnShapePlate" onclick="selectShape('plate')" class="btn-friendly py-3 px-2 rounded-2xl border-4 border-blue-200 bg-blue-50 text-blue-900 font-black text-base sm:text-lg flex flex-col items-center gap-1">
+            <span class="text-3xl">🍽️</span>
+            <span>青花瓷碟</span>
+          </button>
+
+          <button id="btnShapeBowl" onclick="selectShape('bowl')" class="btn-friendly py-3 px-2 rounded-2xl border-4 border-blue-200 bg-blue-50 text-blue-900 font-black text-base sm:text-lg flex flex-col items-center gap-1">
+            <span class="text-3xl">🥣</span>
+            <span>青花瓷碗</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 步驟 2：選擇藍色深淺 & 吉祥圖案 -->
+      <div class="bg-white rounded-3xl p-4 border-2 border-blue-200 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-lg sm:text-xl font-black text-blue-900 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-full bg-blue-800 text-white flex items-center justify-center text-base">2</span>
+            <span>選擇喜歡的吉祥圖案</span>
+          </h2>
+          <button onclick="speakText('第二步，點選下面你喜歡的藍色吉祥圖案。')" class="p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-lg" title="語音提示">🗣️</button>
+        </div>
+
+        <!-- 藍色深淺選擇 -->
+        <div class="flex items-center gap-2 mb-3 bg-blue-50/70 p-2 rounded-2xl">
+          <span class="text-sm font-bold text-blue-900 pl-1">顏料顏色：</span>
+          <button onclick="selectColor('#1E3A8A', '深寶藍')" id="color-deep" class="color-btn flex-1 py-2 px-2 rounded-xl font-bold text-sm text-white bg-[#1E3A8A] ring-4 ring-amber-400">深寶藍</button>
+          <button onclick="selectColor('#1D4ED8', '經典藍')" id="color-classic" class="color-btn flex-1 py-2 px-2 rounded-xl font-bold text-sm text-white bg-[#1D4ED8]">經典藍</button>
+          <button onclick="selectColor('#2563EB', '亮天藍')" id="color-light" class="color-btn flex-1 py-2 px-2 rounded-xl font-bold text-sm text-white bg-[#2563EB]">亮天藍</button>
+        </div>
+
+        <!-- 吉祥圖案網格 (大按鈕 + 圖示 + 祝福意義) -->
+        <div id="motifGrid" class="grid grid-cols-2 sm:grid-cols-2 gap-2.5">
+          <!-- 由 JS 動態生成 8 種吉祥圖案卡片 -->
+        </div>
+
+        <!-- 目前選中圖案的祝福語提示列 -->
+        <div id="selectedMotifBanner" class="mt-3 p-3 rounded-2xl bg-blue-900 text-white flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">✨</span>
+            <div>
+              <p id="bannerMotifTitle" class="font-black text-base sm:text-lg">已選擇：蓮花</p>
+              <p id="bannerMotifMeaning" class="text-xs sm:text-sm text-blue-200">祝福意義：代表純潔與快樂</p>
+            </div>
+          </div>
+          <button id="btnSpeakMotif" class="bg-white/20 hover:bg-white/30 p-2.5 rounded-xl text-xl" title="朗讀圖案意義">🔊</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 右側步驟 3：互動青花瓷畫布與一鍵套用區 -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-blue-200 shadow-sm flex flex-col items-center">
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="text-lg sm:text-xl font-black text-blue-900 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-full bg-blue-800 text-white flex items-center justify-center text-base">3</span>
+            <span>把圖案畫在瓷器上</span>
+          </h2>
+          <span class="text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 px-3 py-1.5 rounded-full border border-amber-300">
+            💡 點下面按鈕，或直接點瓷器都可以畫喔！
+          </span>
+        </div>
+
+        <!-- 中央瓷器展示與互動 SVG 畫布 -->
+        <div class="relative w-full max-w-md aspect-square bg-gradient-to-b from-stone-100 to-amber-50/70 rounded-3xl border-2 border-stone-200 flex items-center justify-center overflow-hidden my-1 shadow-inner">
+          <!-- 背景柔和裝飾圓 -->
+          <div class="absolute w-72 h-72 rounded-full bg-blue-100/40 pointer-events-none"></div>
+
+          <!-- 主 SVG 瓷器畫布 -->
+          <svg id="porcelainSvg" viewBox="0 0 400 400" class="w-full h-full cursor-pointer porcelain-float touch-manipulation">
+            <defs>
+              <!-- 瓷器立體白釉漸層 -->
+              <radialGradient id="porcelainGlaze" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="65%" stop-color="#F8FAFC" />
+                <stop offset="100%" stop-color="#E2E8F0" />
+              </radialGradient>
+
+              <!-- 瓷器高光反光 -->
+              <linearGradient id="porcelainHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85" />
+                <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.1" />
+                <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.2" />
+              </linearGradient>
+
+              <!-- 花瓶裁切路徑 -->
+              <clipPath id="vaseClip">
+                <path d="M 145 42 L 255 42 L 245 72 C 242 82, 248 92, 268 112 C 302 146, 312 195, 294 260 C 280 310, 264 342, 266 362 L 134 362 C 136 342, 120 310, 106 260 C 88 195, 98 146, 132 112 C 152 92, 158 82, 155 72 Z" />
+              </clipPath>
+
+              <!-- 碟子裁切路徑 -->
+              <clipPath id="plateClip">
+                <circle cx="200" cy="200" r="162" />
+              </clipPath>
+
+              <!-- 碗身裁切路徑 (經典敞口、弧形碗身與圈足) -->
+              <clipPath id="bowlClip">
+                <path d="M 48 135 L 352 135 C 350 220, 305 285, 250 302 L 254 334 L 146 334 L 150 302 C 95 285, 50 220, 48 135 Z" />
+              </clipPath>
+            </defs>
+
+            <!-- 木頭底座陰影 -->
+            <ellipse cx="200" cy="372" rx="95" ry="12" fill="#CBD5E1" opacity="0.7" />
+
+            <!-- ================= 花瓶群組 ================= -->
+            <g id="vaseGroup">
+              <!-- 花瓶主體白瓷 -->
+              <path d="M 145 42 L 255 42 L 245 72 C 242 82, 248 92, 268 112 C 302 146, 312 195, 294 260 C 280 310, 264 342, 266 362 L 134 362 C 136 342, 120 310, 106 260 C 88 195, 98 146, 132 112 C 152 92, 158 82, 155 72 Z"
+                    fill="url(#porcelainGlaze)" stroke="#1E3A8A" stroke-width="4" stroke-linejoin="round" />
+
+              <!-- 花瓶內部圖案裁切區 -->
+              <g clip-path="url(#vaseClip)">
+                <!-- 預設經典青花雙弦紋線條 (增加青花瓷真實感) -->
+                <line x1="120" y1="88" x2="280" y2="88" stroke="#1E40AF" stroke-width="2.5" opacity="0.55" />
+                <line x1="100" y1="138" x2="300" y2="138" stroke="#1E40AF" stroke-width="2" opacity="0.4" />
+                <line x1="100" y1="305" x2="300" y2="305" stroke="#1E40AF" stroke-width="2" opacity="0.4" />
+                <line x1="120" y1="348" x2="280" y2="348" stroke="#1E40AF" stroke-width="3" opacity="0.6" />
+
+                <!-- 分區圖案層：上邊、中間、下邊 -->
+                <g id="vaseZoneTop"></g>
+                <g id="vaseZoneCenter"></g>
+                <g id="vaseZoneBottom"></g>
+
+                <!-- 自由蓋印圖案層 -->
+                <g id="vaseFreeStamps"></g>
+
+                <!-- 瓷器立體光影覆蓋 -->
+                <path d="M 145 42 L 255 42 L 245 72 C 242 82, 248 92, 268 112 C 302 146, 312 195, 294 260 C 280 310, 264 342, 266 362 L 134 362 C 136 342, 120 310, 106 260 C 88 195, 98 146, 132 112 C 152 92, 158 82, 155 72 Z"
+                      fill="url(#porcelainHighlight)" pointer-events="none" />
+              </g>
+
+              <!-- 瓶口立體橢圓邊 -->
+              <ellipse cx="200" cy="42" rx="55" ry="9" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="3.5" />
+              <ellipse cx="200" cy="42" rx="44" ry="5" fill="#DBEAFE" />
+            </g>
+
+            <!-- ================= 碟子群組 ================= -->
+            <g id="plateGroup" style="display: none;">
+              <!-- 碟子外圈主體 -->
+              <circle cx="200" cy="200" r="162" fill="url(#porcelainGlaze)" stroke="#1E3A8A" stroke-width="4.5" />
+              <!-- 碟子內凹盤心線 -->
+              <circle cx="200" cy="200" r="106" fill="none" stroke="#1E40AF" stroke-width="2.5" opacity="0.55" />
+              <circle cx="200" cy="200" r="100" fill="none" stroke="#1E40AF" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.45" />
+
+              <!-- 碟子內部圖案裁切區 -->
+              <g clip-path="url(#plateClip)">
+                <!-- 分區圖案層：外圈花邊、中間主圖 -->
+                <g id="plateZoneRim"></g>
+                <g id="plateZoneCenter"></g>
+
+                <!-- 自由蓋印圖案層 -->
+                <g id="plateFreeStamps"></g>
+
+                <!-- 碟子光澤 -->
+                <circle cx="200" cy="200" r="162" fill="url(#porcelainHighlight)" pointer-events="none" />
+              </g>
+            </g>
+
+            <!-- ================= 碗群組 ================= -->
+            <g id="bowlGroup" style="display: none;">
+              <!-- 碗主體白瓷 (敞口、圓潤碗腹、圈足) -->
+              <path d="M 48 135 L 352 135 C 350 220, 305 285, 250 302 L 254 334 L 146 334 L 150 302 C 95 285, 50 220, 48 135 Z"
+                    fill="url(#porcelainGlaze)" stroke="#1E3A8A" stroke-width="4.5" stroke-linejoin="round" />
+
+              <!-- 碗內部圖案裁切區 -->
+              <g clip-path="url(#bowlClip)">
+                <!-- 預設經典青花弦紋弧線 -->
+                <path d="M 48 148 Q 200 164 352 148" fill="none" stroke="#1E40AF" stroke-width="2.5" opacity="0.6" />
+                <path d="M 55 186 Q 200 206 345 186" fill="none" stroke="#1E40AF" stroke-width="2" opacity="0.4" />
+                <path d="M 105 268 Q 200 284 295 268" fill="none" stroke="#1E40AF" stroke-width="2" opacity="0.45" />
+                <line x1="140" y1="302" x2="260" y2="302" stroke="#1E40AF" stroke-width="3" opacity="0.65" />
+                <line x1="140" y1="324" x2="260" y2="324" stroke="#1E40AF" stroke-width="2.5" opacity="0.55" />
+
+                <!-- 分區圖案層：碗口一圈、碗身中間、碗底小花紋 -->
+                <g id="bowlZoneRim"></g>
+                <g id="bowlZoneCenter"></g>
+                <g id="bowlZoneFoot"></g>
+
+                <!-- 自由蓋印圖案層 -->
+                <g id="bowlFreeStamps"></g>
+
+                <!-- 瓷器立體光影覆蓋 -->
+                <path d="M 48 135 L 352 135 C 350 220, 305 285, 250 302 L 254 334 L 146 334 L 150 302 C 95 285, 50 220, 48 135 Z"
+                      fill="url(#porcelainHighlight)" pointer-events="none" />
+              </g>
+
+              <!-- 碗口立體橢圓內沿 -->
+              <ellipse cx="200" cy="135" rx="152" ry="15" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="4" />
+              <ellipse cx="200" cy="135" rx="140" ry="9" fill="#DBEAFE" opacity="0.7" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- 一鍵自動排版按鈕區 (降低精細動作難度，保證成功！) -->
+        <div class="w-full mt-2">
+          <p class="text-sm font-bold text-blue-900 mb-2 text-center">✨ 一鍵美麗排版（點一下自動畫好）：</p>
+
+          <!-- 花瓶專用分區按鈕 -->
+          <div id="vaseZoneButtons" class="grid grid-cols-3 gap-2.5">
+            <button onclick="applyZonePattern('top')" class="btn-friendly bg-blue-600 hover:bg-blue-500 text-white font-black py-3 px-2 rounded-2xl text-sm sm:text-base flex flex-col items-center gap-1">
+              <span class="text-xl">⬆️</span>
+              <span>畫在瓶口上邊</span>
+            </button>
+            <button onclick="applyZonePattern('center')" class="btn-friendly bg-blue-800 hover:bg-blue-700 text-white font-black py-3 px-2 rounded-2xl text-sm sm:text-base flex flex-col items-center gap-1 ring-2 ring-amber-400">
+              <span class="text-xl">⭐</span>
+              <span>畫在瓶身中間</span>
+            </button>
+            <button onclick="applyZonePattern('bottom')" class="btn-friendly bg-blue-600 hover:bg-blue-500 text-white font-black py-3 px-2 rounded-2xl text-sm sm:text-base flex flex-col items-center gap-1">
+              <span class="text-xl">⬇️</span>
+              <span>畫在瓶底下面</span>
+            </button>
+          </div>
+
+          <!-- 碟子專用分區按鈕 -->
+          <div id="plateZoneButtons" class="hidden grid-cols-2 gap-3">
+            <button onclick="applyZonePattern('rim')" class="btn-friendly bg-blue-600 hover:bg-blue-500 text-white font-black py-3 px-3 rounded-2xl text-base sm:text-lg flex items-center justify-center gap-2">
+              <span class="text-2xl">⭕</span>
+              <span>畫在碟子外圈</span>
+            </button>
+            <button onclick="applyZonePattern('center')" class="btn-friendly bg-blue-800 hover:bg-blue-700 text-white font-black py-3 px-3 rounded-2xl text-base sm:text-lg flex items-center justify-center gap-2 ring-2 ring-amber-400">
+              <span class="text-2xl">⭐</span>
+              <span>畫在碟子中間</span>
+            </button>
+          </div>
+
+          <!-- 碗專用分區按鈕 -->
+          <div id="bowlZoneButtons" class="hidden grid-cols-3 gap-2.5">
+            <button onclick="applyZonePattern('bowlRim')" class="btn-friendly bg-blue-600 hover:bg-blue-500 text-white font-black py-3 px-2 rounded-2xl text-sm sm:text-base flex flex-col items-center gap-1">
+              <span class="text-xl">〰️</span>
+              <span>碗口一圈花紋</span>
+            </button>
+            <button onclick="applyZonePattern('bowlCenter')" class="btn-friendly bg-blue-800 hover:bg-blue-700 text-white font-black py-3 px-2 rounded-2xl text-sm sm:text-base flex flex-col items-center gap-1 ring-2 ring-amber-400">
+              <span class="text-xl">⭐</span>
+              <span>碗身中間花紋</span>
+            </button>
+            <button onclick="applyZonePattern('bowlFoot')" class="btn-friendly bg-blue-600 hover:bg-blue-500 text-white font-black py-3 px-2 rounded-2xl text-sm sm:text-base flex flex-col items-center gap-1">
+              <span class="text-xl">⬇️</span>
+              <span>碗底小花紋</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 底部輔助操作：蓋印大小、退回一步、全部清除、完成作品 -->
+        <div class="w-full mt-4 pt-3 border-t-2 border-stone-100 flex flex-wrap items-center justify-between gap-2">
+          <!-- 自由蓋印大小切換 -->
+          <div class="flex items-center gap-1.5 bg-stone-100 p-1.5 rounded-2xl">
+            <span class="text-xs font-bold text-stone-600 px-1.5">蓋印大小:</span>
+            <button onclick="setStampSize(0.75, '小')" id="size-small" class="size-btn px-3 py-1.5 rounded-xl text-sm font-bold bg-white text-stone-700">小</button>
+            <button onclick="setStampSize(1.05, '中')" id="size-med" class="size-btn px-3 py-1.5 rounded-xl text-sm font-bold bg-blue-800 text-white">中</button>
+            <button onclick="setStampSize(1.4, '大')" id="size-large" class="size-btn px-3 py-1.5 rounded-xl text-sm font-bold bg-white text-stone-700">大</button>
+          </div>
+
+          <!-- 退回與清除 -->
+          <div class="flex items-center gap-2">
+            <button onclick="undoLastAction()" class="btn-friendly bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold py-2.5 px-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-1">
+              <span>↩️</span>
+              <span>退回一步</span>
+            </button>
+            <button onclick="clearAllDesigns()" class="btn-friendly bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold py-2.5 px-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-1">
+              <span>🗑️</span>
+              <span>重新畫</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 超大完成作品按鈕 -->
+        <button onclick="finishArtwork()" class="btn-friendly w-full mt-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xl sm:text-2xl py-4 px-6 rounded-2xl shadow-lg flex items-center justify-center gap-3 border-b-4 border-emerald-800">
+          <span class="text-3xl">🎉</span>
+          <span>我畫好了！完成作品</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 彈出視窗 1：認識青花瓷 (簡單圖卡 + 語音朗讀) ================= -->
+  <div id="introModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#FAF7F2] rounded-3xl max-w-2xl w-full border-4 border-blue-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- 視窗標題 -->
+      <div class="bg-blue-800 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-3xl">🏺</span>
+          <h2 class="text-xl sm:text-2xl font-black">認識美麗的青花瓷</h2>
+        </div>
+        <button id="btnCloseIntro" class="bg-white/20 hover:bg-white/30 text-white font-black px-4 py-2 rounded-xl text-base">
+          ✖ 關閉
+        </button>
+      </div>
+
+      <!-- 圖文卡片內容 -->
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4">
+        <!-- 卡片 1 -->
+        <div class="bg-white rounded-2xl p-4 border-2 border-blue-200 flex items-center gap-4 shadow-sm">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-blue-100 flex items-center justify-center text-4xl shrink-0">
+            ⚪🔵
+          </div>
+          <div class="flex-1">
+            <h3 class="text-lg sm:text-xl font-black text-blue-900 mb-1">1. 什麼是青花瓷？</h3>
+            <p class="text-base sm:text-lg text-slate-700 leading-relaxed">
+              青花瓷有<strong>白白的底色</strong>，配上<strong>漂亮的藍色圖案</strong>，是用高溫火爐燒出來的瓷器。
+            </p>
+          </div>
+          <button onclick="speakText('什麼是青花瓷？青花瓷有白白的底色，配上漂亮的藍色圖案，是用高溫火爐燒出來的瓷器。')" class="btn-friendly bg-blue-100 hover:bg-blue-200 text-blue-900 p-3 rounded-2xl text-2xl shrink-0" title="聽一聽">
+            🔊
+          </button>
+        </div>
+
+        <!-- 卡片 2 -->
+        <div class="bg-white rounded-2xl p-4 border-2 border-blue-200 flex items-center gap-4 shadow-sm">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-blue-100 flex items-center justify-center text-4xl shrink-0">
+            🖌️🔥
+          </div>
+          <div class="flex-1">
+            <h3 class="text-lg sm:text-xl font-black text-blue-900 mb-1">2. 為什麼是藍色的？</h3>
+            <p class="text-base sm:text-lg text-slate-700 leading-relaxed">
+              畫師用特別的顏料在白瓷上畫畫，放進窯裡燒完後，就會變成<strong>美麗的寶藍色</strong>！
+            </p>
+          </div>
+          <button onclick="speakText('為什麼是藍色的？畫師用特別的顏料在白瓷上畫畫，放進窯裡燒完後，就會變成美麗的寶藍色！')" class="btn-friendly bg-blue-100 hover:bg-blue-200 text-blue-900 p-3 rounded-2xl text-2xl shrink-0" title="聽一聽">
+            🔊
+          </button>
+        </div>
+
+        <!-- 卡片 3 -->
+        <div class="bg-white rounded-2xl p-4 border-2 border-blue-200 flex items-center gap-4 shadow-sm">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-blue-100 flex items-center justify-center text-4xl shrink-0">
+            🪷🐟
+          </div>
+          <div class="flex-1">
+            <h3 class="text-lg sm:text-xl font-black text-blue-900 mb-1">3. 吉祥圖案的祝福</h3>
+            <p class="text-base sm:text-lg text-slate-700 leading-relaxed">
+              古人喜歡在上面畫<strong>蓮花、小魚和雲朵</strong>，代表<strong>平安、快樂和好運氣</strong>！
+            </p>
+          </div>
+          <button onclick="speakText('吉祥圖案的祝福。古人喜歡在上面畫蓮花、小魚和雲朵，代表平安、快樂和好運氣！')" class="btn-friendly bg-blue-100 hover:bg-blue-200 text-blue-900 p-3 rounded-2xl text-2xl shrink-0" title="聽一聽">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- 底部開始創作按鈕 -->
+      <div class="p-4 bg-white border-t-2 border-blue-100 flex justify-center">
+        <button id="btnStartDesigning" class="btn-friendly bg-blue-800 hover:bg-blue-700 text-white font-black text-xl px-8 py-3.5 rounded-2xl flex items-center gap-2">
+          <span>🎨</span>
+          <span>我知道了，開始設計！</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 彈出視窗 2：作品完成慶祝與展示台 ================= -->
+  <div id="celebrateModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="celebrateCard" class="relative bg-[#FAF7F2] rounded-3xl max-w-lg w-full border-4 border-amber-400 shadow-2xl overflow-hidden flex flex-col items-center p-5 text-center">
+      <!-- 彩帶容器 -->
+      <div id="confettiContainer" class="inset-0 pointer-events-none overflow-hidden absolute"></div>
+
+      <div class="bg-amber-400 text-amber-950 font-black px-4 py-1.5 rounded-full text-sm sm:text-base mb-2 shadow-sm">
+        🌟 藝術小大師作品展 🌟
+      </div>
+
+      <h2 class="text-2xl sm:text-3xl font-black text-blue-900 mb-1">太棒了！你做得好漂亮！</h2>
+      <p id="celebrateSubtitle" class="text-base sm:text-lg text-slate-700 font-medium mb-3">
+        這是你親手設計的青花瓷作品！
+      </p>
+
+      <!-- 完成作品預覽圖片與木頭展示架 -->
+      <div class="relative w-64 h-64 sm:w-72 sm:h-72 bg-white rounded-3xl border-2 border-blue-200 shadow-inner flex items-center justify-center p-2 mb-3">
+        <div id="finalArtworkPreview" class="w-full h-full flex items-center justify-center"></div>
+      </div>
+
+      <!-- 作品包含的吉祥祝福 -->
+      <div id="blessingSummary" class="w-full bg-blue-50 border-2 border-blue-200 rounded-2xl p-3 mb-4 text-blue-900 font-bold text-sm sm:text-base">
+        你的作品充滿了「平安、快樂」的美好祝福！
+      </div>
+
+      <!-- 儲存圖片 & 繼續設計按鈕 -->
+      <div class="w-full grid grid-cols-2 gap-3">
+        <button onclick="downloadArtworkPNG()" class="btn-friendly bg-blue-800 hover:bg-blue-700 text-white font-black py-3.5 px-4 rounded-2xl text-base sm:text-lg flex items-center justify-center gap-2">
+          <span>💾</span>
+          <span>儲存作品圖片</span>
+        </button>
+        <button onclick="closeCelebrateModal()" class="btn-friendly bg-amber-400 hover:bg-amber-300 text-amber-950 font-black py-3.5 px-4 rounded-2xl text-base sm:text-lg flex items-center justify-center gap-2">
+          <span>🎨</span>
+          <span>繼續畫畫</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕提示訊息條 (取代 alert) -->
+  <div id="toastMessage" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-blue-900 text-white font-bold px-6 py-3 rounded-full shadow-xl text-base sm:text-lg z-50 transition-opacity duration-300 opacity-0 pointer-events-none">
+    已套用圖案！
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 遊戲狀態與資料定義
+    // ==========================================
+    const state = {
+      shape: 'vase',          // 'vase' (花瓶)、'plate' (碟子) 或 'bowl' (碗)
+      selectedMotifId: 'lotus',
+      selectedColor: '#1E3A8A',
+      stampScale: 1.05,
+      soundEnabled: true,
+      history: [],            // 操作歷史紀錄，支援「退回一步」
+      usedMotifs: new Set()   // 記錄學生使用過的吉祥圖案
+    };
+
+    // 8種傳統青花瓷吉祥圖案庫 (包含純淨向量 SVG 路徑、名稱與簡單祝福意義)
+    const MOTIFS = [
+      {
+        id: 'lotus',
+        name: '蓮花',
+        meaning: '代表純潔、快樂',
+        emoji: '🪷',
+        renderSvg: (color) => `
+          <g fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M0 -22 C-8 -10, -8 6, 0 14 C8 6, 8 -10, 0 -22 Z" fill="${color}" fill-opacity="0.18"/>
+            <path d="M0 -18 C-18 -14, -22 4, -4 14" fill="${color}" fill-opacity="0.1"/>
+            <path d="M0 -18 C18 -14, 22 4, 4 14" fill="${color}" fill-opacity="0.1"/>
+            <path d="M-8 -4 C-24 -4, -26 12, -8 16" />
+            <path d="M8 -4 C24 -4, 26 12, 8 16" />
+            <path d="M-16 17 Q0 23 16 17" stroke-width="3"/>
+          </g>`
+      },
+      {
+        id: 'fish',
+        name: '吉祥小魚',
+        meaning: '代表年年有餘、好運氣',
+        emoji: '🐟',
+        renderSvg: (color) => `
+          <g fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M-20 0 C-10 -14, 10 -14, 20 0 C10 14, -10 14, -20 0 Z" fill="${color}" fill-opacity="0.15"/>
+            <path d="M20 0 L30 -10 L27 0 L30 10 Z" fill="${color}" fill-opacity="0.3"/>
+            <circle cx="-11" cy="-2" r="2.2" fill="${color}"/>
+            <path d="M-4 -8 C-1 -2, -1 2, -4 8"/>
+            <path d="M4 -7 C7 -2, 7 2, 4 7"/>
+          </g>`
+      },
+      {
+        id: 'cloud',
+        name: '如意祥雲',
+        meaning: '代表平平安安、吉祥',
+        emoji: '☁️',
+        renderSvg: (color) => `
+          <g fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round">
+            <path d="M-22 8 C-28 8, -28 -4, -16 -4 C-16 -14, 2 -16, 6 -6 C16 -10, 26 -2, 22 8 Z" fill="${color}" fill-opacity="0.15"/>
+            <path d="M-10 2 C-10 -3, -2 -3, -2 2 C-2 6, -7 6, -7 3" stroke-width="2.2"/>
+            <path d="M8 2 C8 -2, 14 -2, 14 2" stroke-width="2.2"/>
+          </g>`
+      },
+      {
+        id: 'peony',
+        name: '富貴牡丹',
+        meaning: '代表富貴、天天開心',
+        emoji: '🌺',
+        renderSvg: (color) => `
+          <g fill="none" stroke="${color}" stroke-width="2.3">
+            <circle cx="0" cy="0" r="6" fill="${color}" fill-opacity="0.35"/>
+            <circle cx="0" cy="-12" r="8" fill="${color}" fill-opacity="0.12"/>
+            <circle cx="11" cy="-4" r="8" fill="${color}" fill-opacity="0.12"/>
+            <circle cx="7" cy="10" r="8" fill="${color}" fill-opacity="0.12"/>
+            <circle cx="-7" cy="10" r="8" fill="${color}" fill-opacity="0.12"/>
+            <circle cx="-11" cy="-4" r="8" fill="${color}" fill-opacity="0.12"/>
+          </g>`
+      },
+      {
+        id: 'wave',
+        name: '福海波浪',
+        meaning: '代表順順利利、平平安安',
+        emoji: '🌊',
+        renderSvg: (color) => `
+          <g fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round">
+            <path d="M-24 4 Q-12 -10 0 4 T24 4" />
+            <path d="M-24 12 Q-12 -2 0 12 T24 12" opacity="0.75"/>
+            <circle cx="-12" cy="-7" r="2" fill="${color}"/>
+            <circle cx="12" cy="-7" r="2" fill="${color}"/>
+          </g>`
+      },
+      {
+        id: 'scroll',
+        name: '長壽回紋',
+        meaning: '代表長長久久、健康',
+        emoji: '🌀',
+        renderSvg: (color) => `
+          <g fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="square">
+            <path d="M-18 12 L-18 -12 L18 -12 L18 12 L-8 12 L-8 -4 L8 -4 L8 4 L0 4" />
+          </g>`
+      },
+      {
+        id: 'butterfly',
+        name: '快樂蝴蝶',
+        meaning: '代表美麗、自由快樂',
+        emoji: '🦋',
+        renderSvg: (color) => `
+          <g fill="none" stroke="${color}" stroke-width="2.3" stroke-linecap="round">
+            <path d="M0 -6 C-12 -20, -26 -10, -18 2 C-24 10, -10 18, 0 6" fill="${color}" fill-opacity="0.18"/>
+            <path d="M0 -6 C12 -20, 26 -10, 18 2 C24 10, 10 18, 0 6" fill="${color}" fill-opacity="0.18"/>
+            <line x1="0" y1="-10" x2="0" y2="10" stroke-width="3"/>
+            <path d="M0 -10 Q-5 -16 -8 -15 M0 -10 Q5 -16 8 -15"/>
+          </g>`
+      },
+      {
+        id: 'peach',
+        name: '健康壽桃',
+        meaning: '代表身體健康、長命百歲',
+        emoji: '🍑',
+        renderSvg: (color) => `
+          <g fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round">
+            <path d="M0 -18 C-16 -14, -22 4, 0 18 C22 4, 16 -14, 0 -18 Z" fill="${color}" fill-opacity="0.2"/>
+            <path d="M0 -18 C-4 -6, 2 4, 0 18" opacity="0.6"/>
+            <path d="M-14 14 Q-20 8 -10 8" fill="${color}" fill-opacity="0.3"/>
+            <path d="M14 14 Q20 8 10 8" fill="${color}" fill-opacity="0.3"/>
+          </g>`
+      }
+    ];
+
+    // ==========================================
+    // 2. 溫和音效系統 (Web Audio API，無需外部音檔)
+    // ==========================================
+    let audioCtx = null;
+
+    function playGentleTone(freq = 523.25, type = 'sine', duration = 0.18) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // 忽略瀏覽器音效限制錯誤
+      }
+    }
+
+    function playCelebrationChime() {
+      if (!state.soundEnabled) return;
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      notes.forEach((n, idx) => {
+        setTimeout(() => playGentleTone(n, 'triangle', 0.35), idx * 110);
+      });
+    }
+
+    // 語音朗讀功能 (支援廣東話/國語，語速放慢更適合學生聆聽)
+    function speakText(text) {
+      if (!state.soundEnabled) return;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-HK';
+        utterance.rate = 0.88; // 稍慢清晰語速
+        utterance.pitch = 1.05;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // 輕提示顯示
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    // ==========================================
+    // 3. 初始化與介面渲染
+    // ==========================================
+    function initMotifGrid() {
+      const grid = document.getElementById('motifGrid');
+      grid.innerHTML = '';
+
+      MOTIFS.forEach((motif) => {
+        const isSelected = motif.id === state.selectedMotifId;
+        const btn = document.createElement('button');
+        btn.id = `motif-btn-${motif.id}`;
+        btn.onclick = () => selectMotif(motif.id);
+        btn.className = `motif-card btn-friendly p-2.5 rounded-2xl border-4 flex items-center gap-2.5 text-left transition-all ${
+          isSelected
+            ? 'border-blue-800 bg-blue-100/90 shadow-md'
+            : 'border-blue-100 bg-blue-50/40 hover:bg-blue-50'
+        }`;
+
+        btn.innerHTML = `
+          <div class="w-12 h-12 rounded-xl bg-white border border-blue-200 flex items-center justify-center shrink-0">
+            <svg viewBox="-32 -28 64 56" class="w-10 h-10">
+              ${motif.renderSvg(state.selectedColor)}
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-black text-blue-950 text-base sm:text-lg truncate">${motif.name}</div>
+            <div class="text-xs text-blue-700 font-medium truncate">${motif.meaning.replace('代表', '')}</div>
+          </div>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectMotif(motifId) {
+      state.selectedMotifId = motifId;
+      playGentleTone(659.25, 'sine', 0.14);
+
+      // 更新卡片高亮樣式
+      document.querySelectorAll('.motif-card').forEach((el) => {
+        el.classList.remove('border-blue-800', 'bg-blue-100/90', 'shadow-md');
+        el.classList.add('border-blue-100', 'bg-blue-50/40');
+      });
+      const activeBtn = document.getElementById(`motif-btn-${motifId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-blue-100', 'bg-blue-50/40');
+        activeBtn.classList.add('border-blue-800', 'bg-blue-100/90', 'shadow-md');
+      }
+
+      // 更新橫幅文字
+      const motif = MOTIFS.find((m) => m.id === motifId);
+      document.getElementById('bannerMotifTitle').textContent = `已選擇：${motif.name}`;
+      document.getElementById('bannerMotifMeaning').textContent = `祝福意義：${motif.meaning}`;
+      document.getElementById('btnSpeakMotif').onclick = () => {
+        speakText(`${motif.name}，${motif.meaning}`);
+      };
+    }
+
+    function selectColor(hex, labelName) {
+      state.selectedColor = hex;
+      playGentleTone(587.33, 'sine', 0.14);
+
+      document.querySelectorAll('.color-btn').forEach((btn) => {
+        btn.classList.remove('ring-4', 'ring-amber-400');
+      });
+      event.currentTarget.classList.add('ring-4', 'ring-amber-400');
+
+      initMotifGrid();
+      showToast(`已切換成「${labelName}」顏料`);
+    }
+
+    function selectShape(shape) {
+      state.shape = shape;
+      playGentleTone(523.25, 'triangle', 0.18);
+
+      const btnVase = document.getElementById('btnShapeVase');
+      const btnPlate = document.getElementById('btnShapePlate');
+      const btnBowl = document.getElementById('btnShapeBowl');
+      const vaseGroup = document.getElementById('vaseGroup');
+      const plateGroup = document.getElementById('plateGroup');
+      const bowlGroup = document.getElementById('bowlGroup');
+      const vaseZoneBtns = document.getElementById('vaseZoneButtons');
+      const plateZoneBtns = document.getElementById('plateZoneButtons');
+      const bowlZoneBtns = document.getElementById('bowlZoneButtons');
+
+      const activeClass = 'btn-friendly py-3 px-2 rounded-2xl border-4 border-blue-800 bg-blue-800 text-white font-black text-base sm:text-lg flex flex-col items-center gap-1';
+      const inactiveClass = 'btn-friendly py-3 px-2 rounded-2xl border-4 border-blue-200 bg-blue-50 text-blue-900 font-black text-base sm:text-lg flex flex-col items-center gap-1';
+
+      // 先重設所有按鈕與畫布群組
+      btnVase.className = inactiveClass;
+      btnPlate.className = inactiveClass;
+      btnBowl.className = inactiveClass;
+      vaseGroup.style.display = 'none';
+      plateGroup.style.display = 'none';
+      bowlGroup.style.display = 'none';
+      vaseZoneBtns.classList.add('hidden');
+      vaseZoneBtns.classList.remove('grid');
+      plateZoneBtns.classList.add('hidden');
+      plateZoneBtns.classList.remove('grid');
+      bowlZoneBtns.classList.add('hidden');
+      bowlZoneBtns.classList.remove('grid');
+
+      if (shape === 'vase') {
+        btnVase.className = activeClass;
+        vaseGroup.style.display = 'inline';
+        vaseZoneBtns.classList.remove('hidden');
+        vaseZoneBtns.classList.add('grid');
+        showToast('現在設計：青花瓷花瓶');
+        speakText('選好了青花瓷花瓶！');
+      } else if (shape === 'plate') {
+        btnPlate.className = activeClass;
+        plateGroup.style.display = 'inline';
+        plateZoneBtns.classList.remove('hidden');
+        plateZoneBtns.classList.add('grid');
+        showToast('現在設計：青花瓷碟');
+        speakText('選好了青花瓷碟！');
+      } else if (shape === 'bowl') {
+        btnBowl.className = activeClass;
+        bowlGroup.style.display = 'inline';
+        bowlZoneBtns.classList.remove('hidden');
+        bowlZoneBtns.classList.add('grid');
+        showToast('現在設計：青花瓷碗');
+        speakText('選好了青花瓷碗！');
+      }
+    }
+
+    function setStampSize(scale, label) {
+      state.stampScale = scale;
+      playGentleTone(600, 'sine', 0.1);
+      document.querySelectorAll('.size-btn').forEach((b) => {
+        b.classList.remove('bg-blue-800', 'text-white');
+        b.classList.add('bg-white', 'text-stone-700');
+      });
+      event.currentTarget.classList.remove('bg-white', 'text-stone-700');
+      event.currentTarget.classList.add('bg-blue-800', 'text-white');
+      showToast(`蓋印大小：${label}`);
+    }
+
+    // ==========================================
+    // 4. 核心繪圖功能：一鍵分區自動對稱排版 & 自由蓋印
+    // ==========================================
+    function saveSnapshotForUndo() {
+      const snapshot = {
+        shape: state.shape,
+        vaseTop: document.getElementById('vaseZoneTop').innerHTML,
+        vaseCenter: document.getElementById('vaseZoneCenter').innerHTML,
+        vaseBottom: document.getElementById('vaseZoneBottom').innerHTML,
+        vaseFree: document.getElementById('vaseFreeStamps').innerHTML,
+        plateRim: document.getElementById('plateZoneRim').innerHTML,
+        plateCenter: document.getElementById('plateZoneCenter').innerHTML,
+        plateFree: document.getElementById('plateFreeStamps').innerHTML,
+        bowlRim: document.getElementById('bowlZoneRim').innerHTML,
+        bowlCenter: document.getElementById('bowlZoneCenter').innerHTML,
+        bowlFoot: document.getElementById('bowlZoneFoot').innerHTML,
+        bowlFree: document.getElementById('bowlFreeStamps').innerHTML
+      };
+      state.history.push(snapshot);
+      if (state.history.length > 20) state.history.shift();
+    }
+
+    function applyZonePattern(zone) {
+      saveSnapshotForUndo();
+      const motif = MOTIFS.find((m) => m.id === state.selectedMotifId);
+      const color = state.selectedColor;
+      state.usedMotifs.add(motif.id);
+
+      playGentleTone(783.99, 'triangle', 0.22);
+
+      if (state.shape === 'vase') {
+        if (zone === 'top') {
+          // 瓶口上邊：一排整齊小圖案
+          const container = document.getElementById('vaseZoneTop');
+          const positions = [165, 200, 235];
+          container.innerHTML = positions
+            .map((x) => `<g transform="translate(${x}, 66) scale(0.55)">${motif.renderSvg(color)}</g>`)
+            .join('');
+          showToast(`已把「${motif.name}」畫在瓶口上邊！`);
+        } else if (zone === 'center') {
+          // 瓶身中間：大主圖 + 左右對稱小圖
+          const container = document.getElementById('vaseZoneCenter');
+          container.innerHTML = `
+            <g transform="translate(200, 215) scale(1.75)">${motif.renderSvg(color)}</g>
+            <g transform="translate(132, 215) scale(0.85)">${motif.renderSvg(color)}</g>
+            <g transform="translate(268, 215) scale(0.85)">${motif.renderSvg(color)}</g>
+          `;
+          showToast(`已把「${motif.name}」畫在瓶身中間！`);
+        } else if (zone === 'bottom') {
+          // 瓶底下面：對稱花邊
+          const container = document.getElementById('vaseZoneBottom');
+          const positions = [156, 200, 244];
+          container.innerHTML = positions
+            .map((x) => `<g transform="translate(${x}, 326) scale(0.68)">${motif.renderSvg(color)}</g>`)
+            .join('');
+          showToast(`已把「${motif.name}」畫在瓶底下面！`);
+        }
+      } else if (state.shape === 'plate') {
+        // 碟子模式
+        if (zone === 'rim') {
+          // 碟子外圈：8個圖案環繞圓周自動旋轉對齊
+          const container = document.getElementById('plateZoneRim');
+          let html = '';
+          const count = 8;
+          const radius = 134;
+          for (let i = 0; i < count; i++) {
+            const angleDeg = (360 / count) * i;
+            const angleRad = (angleDeg * Math.PI) / 180;
+            const x = 200 + radius * Math.cos(angleRad);
+            const y = 200 + radius * Math.sin(angleRad);
+            html += `<g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${angleDeg + 90}) scale(0.68)">${motif.renderSvg(color)}</g>`;
+          }
+          container.innerHTML = html;
+          showToast(`已把「${motif.name}」畫在碟子外圈！`);
+        } else if (zone === 'center') {
+          // 碟子中間：大主圖
+          const container = document.getElementById('plateZoneCenter');
+          container.innerHTML = `
+            <g transform="translate(200, 200) scale(1.95)">${motif.renderSvg(color)}</g>
+          `;
+          showToast(`已把「${motif.name}」畫在碟子中間！`);
+        }
+      } else if (state.shape === 'bowl') {
+        // 碗模式
+        if (zone === 'bowlRim') {
+          // 碗口一圈花紋：沿著碗口上緣弧線整齊排列 7 個精緻小圖案
+          const container = document.getElementById('bowlZoneRim');
+          const rimPoints = [
+            { x: 76, y: 165, rot: 12 },
+            { x: 116, y: 170, rot: 7 },
+            { x: 158, y: 174, rot: 3 },
+            { x: 200, y: 175, rot: 0 },
+            { x: 242, y: 174, rot: -3 },
+            { x: 284, y: 170, rot: -7 },
+            { x: 324, y: 165, rot: -12 }
+          ];
+          container.innerHTML = rimPoints
+            .map((p) => `<g transform="translate(${p.x}, ${p.y}) rotate(${p.rot}) scale(0.56)">${motif.renderSvg(color)}</g>`)
+            .join('');
+          showToast(`已把「${motif.name}」畫在碗口一圈！`);
+        } else if (zone === 'bowlCenter') {
+          // 碗身中間花紋：沿著碗腹弧線排列 3 組對稱吉祥大主圖
+          const container = document.getElementById('bowlZoneCenter');
+          container.innerHTML = `
+            <g transform="translate(115, 224) rotate(14) scale(1.05)">${motif.renderSvg(color)}</g>
+            <g transform="translate(200, 232) scale(1.35)">${motif.renderSvg(color)}</g>
+            <g transform="translate(285, 224) rotate(-14) scale(1.05)">${motif.renderSvg(color)}</g>
+          `;
+          showToast(`已把「${motif.name}」畫在碗身中間！`);
+        } else if (zone === 'bowlFoot') {
+          // 碗底小花紋：在碗足上方與圈足點綴連續精緻小花紋
+          const container = document.getElementById('bowlZoneFoot');
+          const upperFoot = [132, 166, 200, 234, 268];
+          const lowerFoot = [165, 200, 235];
+          const upperHtml = upperFoot
+            .map((x, idx) => {
+              const yOffset = Math.abs(idx - 2) * -2.5;
+              return `<g transform="translate(${x}, ${286 + yOffset}) scale(0.48)">${motif.renderSvg(color)}</g>`;
+            })
+            .join('');
+          const lowerHtml = lowerFoot
+            .map((x) => `<g transform="translate(${x}, 313) scale(0.42)">${motif.renderSvg(color)}</g>`)
+            .join('');
+          container.innerHTML = upperHtml + lowerHtml;
+          showToast(`已把「${motif.name}」畫在碗底！`);
+        }
+      }
+    }
+
+    // 判斷座標是否落在青花瓷碗的範圍內，確保自由蓋印不會畫出界外
+    function isPointInsideBowl(x, y) {
+      if (y < 146 || y > 332) return false;
+      if (y <= 302) {
+        // 碗身弧形半寬計算 (t 從 0 到 1)
+        const t = (y - 135) / (302 - 135);
+        const halfWidth = 152 - 102 * Math.pow(t, 1.45);
+        return Math.abs(x - 200) <= halfWidth - 6;
+      } else {
+        // 圈足區域
+        return Math.abs(x - 200) <= 50;
+      }
+    }
+
+    // 點擊畫布自由蓋印圖案
+    document.getElementById('porcelainSvg').addEventListener('click', (evt) => {
+      const svg = document.getElementById('porcelainSvg');
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+
+      // 檢查點擊範圍是否在合理區域內
+      if (state.shape === 'vase') {
+        if (svgP.x < 100 || svgP.x > 300 || svgP.y < 45 || svgP.y > 360) return;
+      } else if (state.shape === 'plate') {
+        const dist = Math.hypot(svgP.x - 200, svgP.y - 200);
+        if (dist > 158) return;
+      } else if (state.shape === 'bowl') {
+        if (!isPointInsideBowl(svgP.x, svgP.y)) return;
+      }
+
+      saveSnapshotForUndo();
+      const motif = MOTIFS.find((m) => m.id === state.selectedMotifId);
+      state.usedMotifs.add(motif.id);
+
+      let targetLayer;
+      if (state.shape === 'vase') {
+        targetLayer = document.getElementById('vaseFreeStamps');
+      } else if (state.shape === 'plate') {
+        targetLayer = document.getElementById('plateFreeStamps');
+      } else {
+        targetLayer = document.getElementById('bowlFreeStamps');
+      }
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${svgP.x.toFixed(1)}, ${svgP.y.toFixed(1)}) scale(${state.stampScale})`);
+      g.innerHTML = motif.renderSvg(state.selectedColor);
+      targetLayer.appendChild(g);
+
+      playGentleTone(698.46, 'sine', 0.15);
+    });
+
+    function undoLastAction() {
+      if (state.history.length === 0) {
+        showToast('已經是最前面一步囉！');
+        return;
+      }
+      const prev = state.history.pop();
+      document.getElementById('vaseZoneTop').innerHTML = prev.vaseTop;
+      document.getElementById('vaseZoneCenter').innerHTML = prev.vaseCenter;
+      document.getElementById('vaseZoneBottom').innerHTML = prev.vaseBottom;
+      document.getElementById('vaseFreeStamps').innerHTML = prev.vaseFree;
+      document.getElementById('plateZoneRim').innerHTML = prev.plateRim;
+      document.getElementById('plateZoneCenter').innerHTML = prev.plateCenter;
+      document.getElementById('plateFreeStamps').innerHTML = prev.plateFree;
+      document.getElementById('bowlZoneRim').innerHTML = prev.bowlRim;
+      document.getElementById('bowlZoneCenter').innerHTML = prev.bowlCenter;
+      document.getElementById('bowlZoneFoot').innerHTML = prev.bowlFoot;
+      document.getElementById('bowlFreeStamps').innerHTML = prev.bowlFree;
+
+      playGentleTone(440, 'sine', 0.15);
+      showToast('已退回上一步');
+    }
+
+    function clearAllDesigns() {
+      saveSnapshotForUndo();
+      document.getElementById('vaseZoneTop').innerHTML = '';
+      document.getElementById('vaseZoneCenter').innerHTML = '';
+      document.getElementById('vaseZoneBottom').innerHTML = '';
+      document.getElementById('vaseFreeStamps').innerHTML = '';
+      document.getElementById('plateZoneRim').innerHTML = '';
+      document.getElementById('plateZoneCenter').innerHTML = '';
+      document.getElementById('plateFreeStamps').innerHTML = '';
+      document.getElementById('bowlZoneRim').innerHTML = '';
+      document.getElementById('bowlZoneCenter').innerHTML = '';
+      document.getElementById('bowlZoneFoot').innerHTML = '';
+      document.getElementById('bowlFreeStamps').innerHTML = '';
+      state.usedMotifs.clear();
+
+      playGentleTone(392, 'sine', 0.2);
+      showToast('已清空圖案，可以重新畫囉！');
+    }
+
+    // ==========================================
+    // 5. 完成作品慶祝與圖片匯出
+    // ==========================================
+    function finishArtwork() {
+      playCelebrationChime();
+
+      const shapeNames = {
+        vase: '青花瓷花瓶',
+        plate: '青花瓷碟',
+        bowl: '青花瓷碗'
+      };
+      const shapeName = shapeNames[state.shape] || '青花瓷作品';
+      document.getElementById('celebrateSubtitle').textContent = `這是你親手設計的「${shapeName}」！`;
+
+      // 複製當前 SVG 到展示台
+      const originalSvg = document.getElementById('porcelainSvg');
+      const clonedSvg = originalSvg.cloneNode(true);
+      clonedSvg.removeAttribute('id');
+      clonedSvg.classList.remove('porcelain-float');
+      const previewContainer = document.getElementById('finalArtworkPreview');
+      previewContainer.innerHTML = '';
+      previewContainer.appendChild(clonedSvg);
+
+      // 整理祝福語摘要
+      const blessings = [];
+      state.usedMotifs.forEach((id) => {
+        const m = MOTIFS.find((item) => item.id === id);
+        if (m) blessings.push(m.meaning.replace('代表', ''));
+      });
+      const summaryEl = document.getElementById('blessingSummary');
+      if (blessings.length > 0) {
+        summaryEl.textContent = `✨ 你的作品充滿了「${blessings.slice(0, 3).join('、')}」的美好祝福！`;
+      } else {
+        summaryEl.textContent = `✨ 簡約純淨的青花瓷，真有藝術氣息！`;
+      }
+
+      // 產生慶祝彩帶
+      spawnConfetti();
+
+      // 顯示彈窗並語音讚美
+      const modal = document.getElementById('celebrateModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      speakText(`太棒了！你設計了獨一無二的${shapeName}，做得非常好！`);
+    }
+
+    function closeCelebrateModal() {
+      const modal = document.getElementById('celebrateModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function spawnConfetti() {
+      const container = document.getElementById('confettiContainer');
+      container.innerHTML = '';
+      const colors = ['#1E40AF', '#3B82F6', '#F59E0B', '#10B981', '#EC4899'];
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece rounded-sm';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.width = `${8 + Math.random() * 8}px`;
+        piece.style.height = `${8 + Math.random() * 8}px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        container.appendChild(piece);
+      }
+    }
+
+    // 將 SVG 作品轉換成高畫質 PNG 圖片下載
+    function downloadArtworkPNG() {
+      const svgEl = document.getElementById('porcelainSvg');
+      const serializer = new XMLSerializer();
+      let svgString = serializer.serializeToString(svgEl);
+
+      // 確保命名空間存在
+      if (!svgString.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+        svgString = svgString.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 800;
+      const ctx = canvas.getContext('2d');
+
+      const img = new Image();
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      img.onload = function () {
+        // 繪製溫暖米白背景與相框
+        ctx.fillStyle = '#FAF7F2';
+        ctx.fillRect(0, 0, 800, 800);
+
+        ctx.strokeStyle = '#1E3A8A';
+        ctx.lineWidth = 16;
+        ctx.strokeRect(24, 24, 752, 752);
+
+        // 繪製瓷器
+        ctx.drawImage(img, 80, 60, 640, 640);
+
+        // 底部作品標題落款
+        ctx.fillStyle = '#1E3A8A';
+        ctx.font = 'bold 34px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        const titleMap = {
+          vase: '我的青花瓷花瓶作品',
+          plate: '我的青花瓷碟作品',
+          bowl: '我的青花瓷碗作品'
+        };
+        const title = titleMap[state.shape] || '我的青花瓷作品';
+        ctx.fillText(title, 400, 745);
+
+        URL.revokeObjectURL(url);
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const downloadLink = document.createElement('a');
+        downloadLink.href = pngUrl;
+        downloadLink.download = `${title}.png`;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+
+        playGentleTone(880, 'sine', 0.25);
+        showToast('圖片已儲存到電腦或平板囉！');
+      };
+      img.src = url;
+    }
+
+    // ==========================================
+    // 6. 事件綁定與啟動預設圖案
+    // ==========================================
+    document.getElementById('btnOpenIntro').addEventListener('click', () => {
+      playGentleTone(523.25, 'sine', 0.15);
+      const modal = document.getElementById('introModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+
+    document.getElementById('btnCloseIntro').addEventListener('click', () => {
+      const modal = document.getElementById('introModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      window.speechSynthesis.cancel();
+    });
+
+    document.getElementById('btnStartDesigning').addEventListener('click', () => {
+      const modal = document.getElementById('introModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      window.speechSynthesis.cancel();
+      playGentleTone(659.25, 'triangle', 0.2);
+    });
+
+    document.getElementById('btnToggleSound').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = state.soundEnabled ? '聲音開啟' : '靜音模式';
+      if (state.soundEnabled) {
+        playGentleTone(659.25, 'sine', 0.15);
+      } else {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    // 頁面載入後初始化
+    window.onload = function () {
+      initMotifGrid();
+      selectMotif('lotus');
+      // 預設幫學生在中間放一朵淡雅蓮花示範，讓畫面一開始就有成就感
+      applyZonePattern('center');
+      state.history = []; // 清空初始示範的退回紀錄
+    };
+  </script>
+</body>
+</html>
